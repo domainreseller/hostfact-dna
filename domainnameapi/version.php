@@ -1,8 +1,8 @@
 <?php
 $version['name']            = "DomainNameApi";
-$version['api_version']     = "4.0.11"; // API version of the registrar
-$version['date']            = "2026-12-18"; // Last modification date
-$version['version']         = "4.0.11"; // Version released for HostFact
+$version['api_version']     = "4.0.12"; // API version of the registrar
+$version['date']            = "2026-12-22"; // Last modification date
+$version['version']         = "4.0.12"; // Version released for HostFact
 $version['autorenew']       = true; // AutoRenew is default?  true | false
 $version['handle_support']  = true; // Handles are supported? true | false
 $version['cancel_direct']   = false; // Possible to terminate domains immediately?  true | false
