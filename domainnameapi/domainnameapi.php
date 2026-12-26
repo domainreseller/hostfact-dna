@@ -37,7 +37,7 @@ class DomainNameApi implements IRegistrar
             if (method_exists($this->dnaService, 'setClientInfo')) {
                 $version = [];
                 include __DIR__ . '/version.php';
-                $this->dnaService->setClientInfo('hostfact', (string) ($version['version'] ?? ''));
+                $this->dnaService->setClientInfo('hostfact', (string) (isset($version['version']) ? $version['version'] : ''));
             }
         }
         return $this->dnaService;
@@ -107,7 +107,9 @@ class DomainNameApi implements IRegistrar
 			$contact,
 			$nameservers,
 			true,
-			false
+			false,
+			[],
+			$this->trusteeRequired($domain)
 		);
 		
 		if(isset($result['result']) && $result['result'] == 'OK') {
@@ -133,8 +135,9 @@ class DomainNameApi implements IRegistrar
 		$result = $this->dna()->Transfer(
 			$domain,
 			$authcode,
+			1,
 			$contact,
-			$nameservers
+			$this->trusteeRequired($domain)
 		);
 		
 		if(isset($result['result']) && $result['result'] == 'OK') {
@@ -147,6 +150,26 @@ class DomainNameApi implements IRegistrar
 	
 
 	
+
+	/**
+	 * Whether the TLD can only be sold with the trustee service (currently .ru and .su). The API
+	 * refuses a registration or transfer on these TLDs without it, and refuses a transfer with it
+	 * on any other. When the TLD list cannot be read, false is returned and the API decides.
+	 */
+	private function trusteeRequired($domain)
+	{
+		// Everything after the first dot: example.com.ru is not a .ru domain.
+		$tld      = strtolower(trim((string) strstr($domain, '.'), ' .'));
+		$response = $this->dna()->GetTldList(1000);
+
+		foreach (isset($response['data']) ? $response['data'] : [] as $row) {
+			if (!empty($row['trusteerequired']) && strtolower(trim($row['tld'], ' .')) === $tld) {
+				return true;
+			}
+		}
+
+		return false;
+	}
 
 	/**
 	 * Get all available information of the given domain
@@ -546,7 +569,7 @@ class DomainNameApi implements IRegistrar
 		return false;
 	}
 	
-    private function buildContactArray($whois): array
+    private function buildContactArray($whois)
     {
         return [
             "FirstName" => $whois->ownerSurName,
@@ -564,7 +587,7 @@ class DomainNameApi implements IRegistrar
         ];
     }
 
-    private function buildAllContacts($whois): array
+    private function buildAllContacts($whois)
     {
         $contact = $this->buildContactArray($whois);
         return [
