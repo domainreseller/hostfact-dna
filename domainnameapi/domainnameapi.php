@@ -37,7 +37,7 @@ class DomainNameApi implements IRegistrar
             if (method_exists($this->dnaService, 'setClientInfo')) {
                 $version = [];
                 include __DIR__ . '/version.php';
-                $this->dnaService->setClientInfo('hostfact', (string) (isset($version['version']) ? $version['version'] : ''));
+                $this->dnaService->setClientInfo('hostfact', (string) ($version['version'] ?? ''));
             }
         }
         return $this->dnaService;
@@ -569,7 +569,7 @@ class DomainNameApi implements IRegistrar
 		return false;
 	}
 	
-    private function buildContactArray($whois)
+    private function buildContactArray($whois): array
     {
         return [
             "FirstName" => $whois->ownerSurName,
@@ -587,7 +587,7 @@ class DomainNameApi implements IRegistrar
         ];
     }
 
-    private function buildAllContacts($whois)
+    private function buildAllContacts($whois): array
     {
         $contact = $this->buildContactArray($whois);
         return [
